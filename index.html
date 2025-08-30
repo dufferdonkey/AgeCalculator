@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            text-align: left;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: white;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            color: white;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .age-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .age-details {
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        .error {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: #721c24;
+        }
+
+        .birthday-message {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #2d5a27;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .age-display {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎂 Age Calculator</h1>
+        
+        <form id="ageForm">
+            <div class="input-group">
+                <label for="birthdate">Enter your birth date:</label>
+                <input type="date" id="birthdate" name="birthdate" required>
+            </div>
+            
+            <button type="submit" class="calculate-btn">Calculate My Age</button>
+        </form>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        document.getElementById('ageForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            calculateAge();
+        });
+
+        // Also calculate when date changes
+        document.getElementById('birthdate').addEventListener('change', calculateAge);
+
+        function calculateAge() {
+            const birthdate = document.getElementById('birthdate').value;
+            const resultDiv = document.getElementById('result');
+            
+            if (!birthdate) {
+                showError('Please enter your birth date');
+                return;
+            }
+
+            const birthDate = new Date(birthdate);
+            const today = new Date();
+            
+            // Check if birth date is in the future
+            if (birthDate > today) {
+                showError('Birth date cannot be in the future!');
+                return;
+            }
+
+            // Calculate age
+            let years = today.getFullYear() - birthDate.getFullYear();
+            let months = today.getMonth() - birthDate.getMonth();
+            let days = today.getDate() - birthDate.getDate();
+
+            // Adjust for negative days
+            if (days < 0) {
+                months--;
+                const lastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+                days += lastMonth.getDate();
+            }
+
+            // Adjust for negative months
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            // Calculate total days lived
+            const timeDiff = today.getTime() - birthDate.getTime();
+            const totalDays = Math.floor(timeDiff / (1000 * 3600 * 24));
+
+            // Check if it's birthday today
+            const isBirthday = (today.getMonth() === birthDate.getMonth() && 
+                              today.getDate() === birthDate.getDate());
+
+            displayResult(years, months, days, totalDays, isBirthday);
+        }
+
+        function displayResult(years, months, days, totalDays, isBirthday) {
+            const resultDiv = document.getElementById('result');
+            
+            let ageText = '';
+            if (years > 0) {
+                ageText += `${years} year${years !== 1 ? 's' : ''}`;
+            }
+            if (months > 0) {
+                if (ageText) ageText += ', ';
+                ageText += `${months} month${months !== 1 ? 's' : ''}`;
+            }
+            if (days > 0) {
+                if (ageText) ageText += ', ';
+                ageText += `${days} day${days !== 1 ? 's' : ''}`;
+            }
+
+            let birthdayMessage = '';
+            if (isBirthday) {
+                birthdayMessage = '<div class="birthday-message">🎉 Happy Birthday! 🎉</div>';
+            }
+
+            resultDiv.innerHTML = `
+                <div class="age-display">${ageText}</div>
+                <div class="age-details">
+                    You are exactly <strong>${years}</strong> years old<br>
+                    You have lived <strong>${totalDays.toLocaleString()}</strong> days<br>
+                    That's approximately <strong>${Math.floor(totalDays * 24).toLocaleString()}</strong> hours!
+                </div>
+                ${birthdayMessage}
+            `;
+            
+            resultDiv.className = 'result';
+            resultDiv.style.display = 'block';
+        }
+
+        function showError(message) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `<div class="age-display">⚠️</div><div class="age-details">${message}</div>`;
+            resultDiv.className = 'result error';
+            resultDiv.style.display = 'block';
+        }
+
+        // Set max date to today
+        document.getElementById('birthdate').max = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>
